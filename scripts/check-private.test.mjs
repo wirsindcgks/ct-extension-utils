@@ -903,11 +903,13 @@ test('$CT_PRIVATE_TERMS naming a missing file: the hint, never another list in i
 
 test('a block list without terms is fine: exit 0 quietly', (t) => {
   const repo = makeRepo(t);
-  blockList(repo, ['# only a comment', '']);
   stage(repo, 'a.txt', 'clean\n');
-  const r = check(repo);
-  assert.equal(r.code, 0);
-  assert.equal(r.all, '');
+  for (const list of ['', '# only a comment\n\n', '---\n']) {
+    write(repo, '.private-terms', list);
+    const r = check(repo);
+    assert.equal(r.code, 0);
+    assert.equal(r.all, '');
+  }
 });
 
 test('worktree: git commit is refused through core.hooksPath when a term is staged', (t) => {
