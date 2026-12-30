@@ -7,7 +7,8 @@
 //
 // Forbidden values come from a local block list only, and are NEVER printed (not even in error messages). The list is
 // the file named by $CT_PRIVATE_TERMS if set, else ../ct-pass-store/.private-terms (relative to the repository root),
-// else the repository's own .private-terms (gitignored; see .private-terms.example).
+// else the repository's own .private-terms (gitignored; see .private-terms.example). In a linked git worktree both are
+// looked up from the main checkout first, then from the worktree.
 // A hit prints "<file>:<line>: matches <source> entry #<n>" and the exit code is 1. No hit: exit 0, no output.
 // Exit code 2: usage or git error.
 import { execFileSync } from 'node:child_process';
@@ -103,11 +104,20 @@ function readBlockList(file, entries) {
   return true;
 }
 
+// The main checkout of a linked worktree; for the main checkout itself, the same directory.
+function mainCheckout(root) {
+  const first = git(['worktree', 'list', '--porcelain'], root).split('\n', 1)[0]; // git lists the main one first
+  return first.replace(/^worktree /, '');
+}
+
 function termsFile(root) {
   const fromEnv = process.env.CT_PRIVATE_TERMS;
   if (fromEnv) return resolve(fromEnv);
-  const sibling = resolve(root, '..', 'ct-pass-store', '.private-terms');
-  return existsSync(sibling) ? sibling : join(root, '.private-terms');
+  const candidates = [mainCheckout(root), root].flatMap((dir) => [
+    resolve(dir, '..', 'ct-pass-store', '.private-terms'),
+    join(dir, '.private-terms'),
+  ]);
+  return candidates.find((file) => existsSync(file)) ?? join(root, '.private-terms');
 }
 
 function loadEntries(root) {
@@ -115,6 +125,8 @@ function loadEntries(root) {
   const notes = [];
   if (!readBlockList(termsFile(root), entries)) {
     notes.push('check-private: hint: no block list found; set CT_PRIVATE_TERMS or copy .private-terms.example to .private-terms');
+  } else if (entries.length === 0) {
+    notes.push('check-private: hint: the block list has no terms; nothing was checked');
   }
 
   // Duplicate terms are reported once, under the first entry.
