@@ -22,6 +22,5 @@ its source; there is no build.
 - `npm run check` runs lint, type check, unit tests and the tests of the privacy check.
 - Run `git config core.hooksPath .githooks` once per clone. Never print a term from the private block list, and never
   bypass the hook with `--no-verify` without the owner's word.
-- In a worktree the hook does not find the block list and passes without checking. Set `CT_PRIVATE_TERMS` to the
-  absolute path of the list before committing there; the hint "no block list found" means nothing was checked.
+- The hook's hint "no block list found" means that nothing was checked.
 - Release tags are named `vX.Y.Z` and are never moved or deleted.
