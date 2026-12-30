@@ -891,6 +891,16 @@ test('worktree: no list anywhere is one hint, not an error', (t) => {
   assert.match(r.err, /^check-private: hint: no block list found[^\n]*\n$/);
 });
 
+test('$CT_PRIVATE_TERMS naming a missing file: the hint, never another list in its place', (t) => {
+  const repo = makeRepo(t);
+  blockList(repo, [V.term1]);
+  stage(repo, 'a.txt', `${V.term1}\n`);
+  const r = check(repo, [], { ...baseEnv, CT_PRIVATE_TERMS: join(repo, 'missing.txt') });
+  assert.equal(r.code, 0);
+  assert.equal(r.out, '');
+  assert.match(r.err, /^check-private: hint: no block list found[^\n]*\n$/);
+});
+
 test('a block list without terms: a hint that nothing was checked, not an error', (t) => {
   const repo = makeRepo(t);
   blockList(repo, ['# only a comment', '']);
