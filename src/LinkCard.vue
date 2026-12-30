@@ -77,22 +77,24 @@ const isRouter = typeof resolved !== 'string';
     gap: var(--ceu-space-3);
     box-sizing: border-box;
     min-height: 44px;
-    padding: var(--ceu-space-3) var(--ceu-space-4);
-    border: 1px solid var(--ceu-divider);
+    padding: var(--ceu-space-4) var(--ceu-space-5);
+    border: 1px solid var(--ceu-edge);
     border-radius: var(--ceu-radius-lg);
     background: var(--ceu-surface);
+    box-shadow: var(--ceu-shadow-card);
     color: var(--ceu-text);
     text-decoration: none;
     transition:
-        background-color var(--ceu-transition),
+        box-shadow var(--ceu-transition),
         border-color var(--ceu-transition);
 }
 a.ceu-linkcard:hover {
-    background: var(--ceu-panel);
     border-color: color-mix(in oklab, var(--ceu-divider) 70%, var(--ceu-text));
+    box-shadow: var(--ceu-shadow-card-hover);
 }
 .ceu-linkcard--disabled {
     background: var(--ceu-panel);
+    box-shadow: none;
 }
 .ceu-linkcard__icon {
     flex: none;
@@ -103,7 +105,7 @@ a.ceu-linkcard:hover {
     height: 40px;
     border-radius: var(--ceu-radius-lg);
     background: var(--ceu-accent-pale);
-    color: var(--ceu-text);
+    color: var(--ceu-accent);
 }
 .ceu-linkcard__body {
     flex: 1;
@@ -113,6 +115,7 @@ a.ceu-linkcard:hover {
     min-width: 0;
 }
 .ceu-linkcard__title {
+    font-size: 1.15em;
     font-weight: var(--ceu-weight-strong);
 }
 .ceu-linkcard__text,

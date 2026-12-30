@@ -47,7 +47,7 @@ defineProps<{ icon: IconName; title: string; intro: string }>();
 }
 h1 {
     margin: 0;
-    font-size: 1.6em;
+    font-size: 1.85em;
     line-height: 1.2;
 }
 p {
@@ -63,7 +63,7 @@ p {
 }
 @media (max-width: 48rem) {
     h1 {
-        font-size: 1.35em;
+        font-size: 1.4em;
     }
     .ceu-page-head__icon {
         display: none;

@@ -18,7 +18,7 @@ describe('PageFrame', () => {
     it('card: renders the content in a card and no navigation', () => {
         const w = mount(PageFrame, { props: { mode: 'card', nav, navLabel: 'Menu' }, slots });
         expect(w.find('nav').exists()).toBe(false);
-        expect(w.find('select').exists()).toBe(false);
+        expect(w.find('.ceu-frame__menu').exists()).toBe(false);
         expect(w.find('.ceu-frame--card').exists()).toBe(true);
         expect(w.find('.content').exists()).toBe(true);
     });
@@ -44,14 +44,42 @@ describe('PageFrame', () => {
         expect(current[0]!.text()).toBe('Beta');
     });
 
-    it('sidebar: the phone dropdown is a labelled select with the entries; choosing one emits navigate', async () => {
-        const w = mount(PageFrame, { props: { mode: 'sidebar', nav, navLabel: 'Menu', current: '/b' }, slots, global: { components: { RouterLink } } });
-        const select = w.find('select');
-        expect(select.attributes('aria-label')).toBe('Menu');
-        expect(select.findAll('option').map((o) => o.text())).toEqual(['Alpha', 'Beta', 'Zed']);
-        expect((select.element as HTMLSelectElement).value).toBe('/b');
-        await select.setValue('/z');
-        expect(w.emitted('navigate')![0]).toEqual(['/z']);
+    describe('the phone menu', () => {
+        const open = (current?: string) =>
+            mount(PageFrame, {
+                props: { mode: 'sidebar', nav, navLabel: 'Menu', current },
+                slots,
+                global: { components: { RouterLink } },
+                attachTo: document.body,
+            });
+
+        it('the button names the current page, or the navigation when no entry is current', () => {
+            expect(open('/b').find('.ceu-frame__menu').text()).toBe('Beta');
+            expect(open('/elsewhere').find('.ceu-frame__menu').text()).toBe('Menu');
+        });
+
+        it('opens and closes the navigation it controls', async () => {
+            const w = open('/b');
+            const button = w.find('.ceu-frame__menu');
+            expect(button.attributes('aria-expanded')).toBe('false');
+            expect(button.attributes('aria-controls')).toBe(w.find('nav').attributes('id'));
+            await button.trigger('click');
+            expect(button.attributes('aria-expanded')).toBe('true');
+            expect(w.find('nav').classes()).toContain('ceu-frame__nav--open');
+            await button.trigger('click');
+            expect(button.attributes('aria-expanded')).toBe('false');
+        });
+
+        it('closes when an entry is chosen and when the page changes', async () => {
+            const w = open('/b');
+            const button = w.find('.ceu-frame__menu');
+            await button.trigger('click');
+            await w.findAll('nav a')[0]!.trigger('click');
+            expect(button.attributes('aria-expanded')).toBe('false');
+            await button.trigger('click');
+            await w.setProps({ current: '/a' });
+            expect(button.attributes('aria-expanded')).toBe('false');
+        });
     });
 
     it('falls back to plain anchors without a router', () => {

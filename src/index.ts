@@ -16,4 +16,8 @@ export { default as PageFrame } from './PageFrame.vue';
 export type { NavItem } from './PageFrame.vue';
 export { default as PersonPicker } from './PersonPicker.vue';
 export type { PersonOption } from './PersonPicker.vue';
+export { default as SettingsCard } from './SettingsCard.vue';
+export { default as FilterBar } from './FilterBar.vue';
+export type { FilterOption } from './FilterBar.vue';
+export { default as MoreMenu } from './MoreMenu.vue';
 export { isolate } from './text';

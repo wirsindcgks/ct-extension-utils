@@ -36,3 +36,17 @@ describe('theme.css standalone links', () => {
         expect(rule).toMatch(/align-items:\s*center/);
     });
 });
+
+describe('theme.css dark mode', () => {
+    // The host keeps --color-basic-inverted white under .dark: as a surface it put light text on white.
+    const dark = /\n\.dark \.ceu\s*{([^}]*)}/.exec(css)?.[1] ?? '';
+
+    it.each(['surface', 'workspace', 'panel', 'warning-pale', 'danger-pale'])('sets --ceu-%s itself', (token) => {
+        expect(dark).toContain(`--ceu-${token}:`);
+    });
+
+    it('does not take the surface from --color-basic-inverted and tells the browser', () => {
+        expect(dark).not.toContain('--color-basic-inverted');
+        expect(dark).toMatch(/color-scheme:\s*dark/);
+    });
+});

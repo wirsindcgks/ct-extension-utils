@@ -1,6 +1,6 @@
 {
     "name": "ct-extension-utils",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Vue design system (components, composables, theme) for ChurchTools extensions. Source only.",
     "license": "MIT",
     "type": "module",
