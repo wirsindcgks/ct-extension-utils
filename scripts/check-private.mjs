@@ -125,6 +125,8 @@ function loadEntries(root) {
   const notes = [];
   if (!readBlockList(termsFile(root), entries)) {
     notes.push('check-private: hint: no block list found; set CT_PRIVATE_TERMS or copy .private-terms.example to .private-terms');
+  } else if (entries.length === 0) {
+    notes.push('check-private: hint: the block list has no terms; nothing was checked');
   }
 
   // Duplicate terms are reported once, under the first entry.

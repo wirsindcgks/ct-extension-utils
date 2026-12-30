@@ -16,7 +16,8 @@ Node 24 is what CI uses.
 refuses a commit that adds a line or a file path containing a term from a local block list, and never prints the
 term. The list is the file named by `$CT_PRIVATE_TERMS`, else `../ct-pass-store/.private-terms`, else this
 repository's own `.private-terms` (gitignored; format: `.private-terms.example`). A git worktree uses the lists of its
-main checkout. Other modes: `--range A..B`, `--all`. Emergency bypass, rare and deliberate: `git commit --no-verify`.
+main checkout; in a submodule or a repository with a separate git directory, set `$CT_PRIVATE_TERMS` there. Other modes:
+`--range A..B`, `--all`. Emergency bypass, rare and deliberate: `git commit --no-verify`.
 
 ## Working on the library together with a consumer
 
