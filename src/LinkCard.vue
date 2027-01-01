@@ -105,7 +105,7 @@ a.ceu-linkcard:hover {
     height: 40px;
     border-radius: var(--ceu-radius-lg);
     background: var(--ceu-accent-pale);
-    color: var(--ceu-accent);
+    color: var(--ceu-accent-icon);
 }
 .ceu-linkcard__body {
     flex: 1;

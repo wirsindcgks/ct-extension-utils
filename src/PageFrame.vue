@@ -216,7 +216,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
 }
 [aria-current='page'] .ceu-frame__symbol {
     background: var(--ceu-accent-pale);
-    color: var(--ceu-accent);
+    color: var(--ceu-accent-icon);
 }
 @media (max-width: 48rem) {
     .ceu-frame--card {
