@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, onMounted } from 'vue';
 import PageFrame from './PageFrame.vue';
 
 const RouterLink = defineComponent({
@@ -35,6 +35,19 @@ describe('PageFrame', () => {
         expect(html.indexOf('Beta')).toBeLessThan(html.indexOf('ceu-frame__spacer'));
         expect(html.indexOf('ceu-frame__spacer')).toBeLessThan(html.indexOf('Zed'));
         expect(w.find('.content').exists()).toBe(true);
+    });
+
+    it.each([undefined, []])('sidebar without entries (%j): no navigation and no menu button, and the page stays when entries arrive', async (none) => {
+        const mounted = vi.fn();
+        const Page = { setup: () => (onMounted(mounted), () => h('p', { class: 'content' })) };
+        const w = mount(PageFrame, { props: { mode: 'sidebar', nav: none, navLabel: 'Menu' }, slots: { default: () => h(Page) } });
+        expect(w.find('nav').exists()).toBe(false);
+        expect(w.find('.ceu-frame__menu').exists()).toBe(false);
+        expect(w.classes()).toContain('ceu-frame--bare');
+        await w.setProps({ nav });
+        expect(w.findAll('nav a')).toHaveLength(nav.length);
+        expect(w.classes()).not.toContain('ceu-frame--bare');
+        expect(mounted).toHaveBeenCalledTimes(1);
     });
 
     it('sidebar: the active entry has aria-current="page"', () => {
