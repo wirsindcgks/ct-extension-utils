@@ -2,7 +2,8 @@
 /**
  * The frame of a page, by role (design decision E3). `card`: a normal user gets one centred card, no navigation.
  * `sidebar`: an admin gets a navigation card on the left and the page in a card beside it; below 48rem the navigation
- * folds into a button at the top that names the current page and opens the same links.
+ * folds into a button at the top that names the current page and opens the same links. Without entries (a setup, a
+ * message) there is no navigation, and the page is centred like `card`.
  * Router: this package may not import `vue-router`; the links are `resolveComponent('RouterLink')` at runtime (plain
  * `<a href>` without a router). `current` is the active path: that entry gets `aria-current="page"`.
  */
@@ -68,9 +69,11 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
         v-else
         ref="frame"
         class="ceu ceu-frame ceu-frame--sidebar"
+        :class="{ 'ceu-frame--bare': !nav?.length }"
         :style="{ '--ceu-frame-top': `${top}px` }"
     >
         <div
+            v-if="nav?.length"
             ref="side"
             class="ceu-frame__side"
         >
@@ -153,6 +156,14 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
     gap: var(--ceu-space-4);
     padding: var(--ceu-space-4);
 }
+/* No navigation: one column, as wide and as far from the top as `card`. Not the `card` branch of the template: there the
+   page would mount again as soon as the entries arrive. */
+.ceu-frame--bare {
+    grid-template-columns: minmax(0, 40rem);
+    align-items: start;
+    justify-content: center;
+    padding: var(--ceu-space-6) var(--ceu-space-4);
+}
 .ceu-frame__content {
     min-width: 0;
     padding: var(--ceu-space-5);
@@ -231,6 +242,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure));
         grid-template-columns: minmax(0, 1fr);
         gap: var(--ceu-space-3);
         padding: var(--ceu-space-3);
+    }
+    .ceu-frame--bare {
+        grid-template-rows: auto;
     }
     .ceu-frame__side {
         position: relative;
