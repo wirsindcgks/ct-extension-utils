@@ -803,6 +803,128 @@ test('without $CT_PRIVATE_TERMS the list of a sibling ct-pass-store checkout is 
   assert.equal(r.out, 'a.txt:2: matches block list entry #1\n');
 });
 
+// A linked worktree, by default inside its main checkout as .worktrees/<name>.
+function addWorktree(repo, path = join(repo, '.worktrees', 'linked')) {
+  git(repo, 'worktree', 'add', '-q', '-b', 'linked', path);
+  return path;
+}
+
+function makeRepoWithSiblingList(t, lines) {
+  const parent = mkdtempSync(join(tmpdir(), 'check-private-parent-'));
+  t.after(() => rmSync(parent, { recursive: true, force: true }));
+  write(parent, 'ct-pass-store/.private-terms', lines.join('\n') + '\n');
+  const repo = join(parent, 'ct-extension-utils');
+  mkdirSync(repo);
+  git(repo, 'init', '-q', '-b', 'main');
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'init');
+  return repo;
+}
+
+test("worktree: the list of the main checkout's sibling ct-pass-store is used, before the main checkout's own", (t) => {
+  const repo = makeRepoWithSiblingList(t, [V.term2]);
+  blockList(repo, [V.term1]);
+  const worktree = addWorktree(repo);
+  stage(worktree, 'a.txt', `${V.term1}\n${V.term2}\n`);
+  const r = check(worktree);
+  assert.equal(r.code, 1);
+  assert.equal(r.out, 'a.txt:2: matches block list entry #1\n');
+  assert.equal(r.err, '');
+});
+
+test("worktree: the main checkout's own list is used, before one in the worktree", (t) => {
+  const repo = makeRepo(t);
+  blockList(repo, [V.term1]);
+  const worktree = addWorktree(repo);
+  blockList(worktree, [V.term2]);
+  stage(worktree, 'a.txt', `${V.term1}\n${V.term2}\n`);
+  const r = check(worktree);
+  assert.equal(r.code, 1);
+  assert.equal(r.out, 'a.txt:1: matches block list entry #1\n');
+  assert.equal(r.err, '');
+});
+
+test('worktree: its own list is used when the main checkout has none', (t) => {
+  const worktree = addWorktree(makeRepo(t));
+  blockList(worktree, [V.term1]);
+  stage(worktree, 'a.txt', `${V.term1}\n`);
+  const r = check(worktree);
+  assert.equal(r.code, 1);
+  assert.equal(r.out, 'a.txt:1: matches block list entry #1\n');
+  assert.equal(r.err, '');
+});
+
+test("worktree: $CT_PRIVATE_TERMS wins over the main checkout's lists", (t) => {
+  const repo = makeRepoWithSiblingList(t, [V.term1]);
+  write(repo, 'terms.txt', `# list\n${V.term2}\n`);
+  const worktree = addWorktree(repo);
+  stage(worktree, 'a.txt', `${V.term1}\n${V.term2}\n`);
+  const r = check(worktree, [], { ...baseEnv, CT_PRIVATE_TERMS: join(repo, 'terms.txt') });
+  assert.equal(r.code, 1);
+  assert.equal(r.out, 'a.txt:2: matches block list entry #2\n');
+  assert.equal(r.err, '');
+});
+
+test('worktree elsewhere: main checkout first (path with spaces), then its own sibling ct-pass-store, then its own list', (t) => {
+  const parent = mkdtempSync(join(tmpdir(), 'check private ü '));
+  t.after(() => rmSync(parent, { recursive: true, force: true }));
+  const repo = join(parent, 'main side', 'ct-extension-utils');
+  mkdirSync(repo, { recursive: true });
+  git(repo, 'init', '-q', '-b', 'main');
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'init');
+  const worktree = addWorktree(repo, join(parent, 'other side', 'linked'));
+  stage(worktree, 'a.txt', `${V.term1}\n${V.term2}\n`);
+
+  blockList(worktree, [V.term1]);
+  assert.equal(check(worktree).out, 'a.txt:1: matches block list entry #1\n');
+  write(parent, 'other side/ct-pass-store/.private-terms', `${V.term2}\n`);
+  assert.equal(check(worktree).out, 'a.txt:2: matches block list entry #1\n');
+  blockList(repo, [V.term1]);
+  assert.equal(check(worktree).out, 'a.txt:1: matches block list entry #1\n');
+});
+
+test('worktree: no list anywhere is one hint, not an error', (t) => {
+  const worktree = addWorktree(makeRepo(t));
+  stage(worktree, 'a.txt', `${V.term1}\n`);
+  const r = check(worktree);
+  assert.equal(r.code, 0);
+  assert.equal(r.out, '');
+  assert.match(r.err, /^check-private: hint: no block list found[^\n]*\n$/);
+});
+
+test('$CT_PRIVATE_TERMS naming a missing file: the hint, never another list in its place', (t) => {
+  const repo = makeRepo(t);
+  blockList(repo, [V.term1]);
+  stage(repo, 'a.txt', `${V.term1}\n`);
+  const r = check(repo, [], { ...baseEnv, CT_PRIVATE_TERMS: join(repo, 'missing.txt') });
+  assert.equal(r.code, 0);
+  assert.equal(r.out, '');
+  assert.match(r.err, /^check-private: hint: no block list found[^\n]*\n$/);
+});
+
+test('a block list without terms is fine: exit 0 quietly', (t) => {
+  const repo = makeRepo(t);
+  stage(repo, 'a.txt', 'clean\n');
+  for (const list of ['', '# only a comment\n\n', '---\n']) {
+    write(repo, '.private-terms', list);
+    const r = check(repo);
+    assert.equal(r.code, 0);
+    assert.equal(r.all, '');
+  }
+});
+
+test('worktree: git commit is refused through core.hooksPath when a term is staged', (t) => {
+  const repo = makeRepoWithSiblingList(t, [V.term1]);
+  git(repo, 'config', 'core.hooksPath', dirname(HOOK));
+  const worktree = addWorktree(repo);
+  stage(worktree, 'a.txt', `${V.term1}\n`);
+  const { env } = hookEnv(t);
+  const r = spawnSync('git', ['commit', '-q', '-m', 'try'], { cwd: worktree, env, encoding: 'utf8' });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /a\.txt:1: matches block list entry #1/); // git sends hook output to stderr
+  assertNoValues(r.stdout + r.stderr);
+  assert.equal(git(worktree, 'rev-list', '--count', 'HEAD').trim(), '1');
+});
+
 test('hook: git commit is refused through core.hooksPath when a term is staged', (t) => {
   const repo = makeRepo(t);
   blockList(repo, [V.term1]);

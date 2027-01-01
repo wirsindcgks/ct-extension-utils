@@ -1,18 +1,17 @@
 /*
  * Design tokens of the extension. They are borrowed from the ChurchTools host page: its semantic Tailwind v4 variables
- * (`--color-basic-*`, `--color-accent-*` ...) switch with ChurchTools' dark mode (`.dark` on an ancestor) by
- * themselves, so the extension looks native and follows dark mode without a rule of its own. Every token has a
- * fallback with the light value, so it also looks right outside ChurchTools (dev server, tests). An update of the host
+ * (`--color-basic-*`, `--color-accent-*` ...) switch with ChurchTools' dark mode (`.dark` on an ancestor), so the
+ * extension looks native. Most tokens follow by themselves; the ones the host keeps light in dark mode (the surface and
+ * the pale warning and danger fills) are set in the `.dark .ceu` block below. Every token has a fallback with the light value, so it also looks right outside ChurchTools (dev server, tests). An update of the host
  * page may change a colour, never break the extension.
  *
  * Contrast (WCAG AA: 4.5:1 for text, 3:1 for large text and UI edges), light values:
  *   text on surface            ~16:1    text-muted on surface   ~7.6:1
- *   accent-text on accent      ~5.4:1   danger on danger-pale   ~4.6:1 (text uses --ceu-text on the pale fills)
- *   create-text on create      white on the darkened green: 5.06:1 (light fallback, computed: oklch(72.3% 0.219 149.6)
- *                              mixed 72% with black in oklab = about rgb(0, 128, 49)).
- *                              The host's own green with white text would be only ~2.3:1.
- * The dark values come from the host and are checked there; text always sits on `surface`, `panel` or a pale fill
- * together with `--ceu-text`, never accent-coloured on a pale fill below 4.5:1.
+ *   accent-text on accent      ~5.4:1   danger-text on danger-pale ~5.0:1
+ *   create-text on create      ~2.2:1, below AA on purpose: it is the host's own green with white text, so that "create"
+ *                              looks the same as everywhere else in ChurchTools.
+ * Text sits on `surface`, `workspace`, `panel` or a pale fill together with `--ceu-text`, never accent-coloured on a
+ * pale fill below 4.5:1; the current navigation entry uses `--ceu-accent-strong` for that.
  */
 .ceu {
     --ceu-font: var(--font-sans, 'Lato', ui-sans-serif, system-ui, sans-serif);
@@ -26,17 +25,28 @@
     --ceu-text-meta: var(--ceu-text-muted);
     --ceu-surface: var(--color-basic-inverted, #fff);
     --ceu-panel: var(--color-basic-b-pale, oklch(98.4% 0.003 247.858));
+    /* The ground behind the cards. */
+    --ceu-workspace: color-mix(in oklab, var(--ceu-panel) 96%, var(--ceu-text));
     --ceu-divider: var(--color-basic-divider, oklch(92.9% 0.013 255.508));
+    /* The edge of a button, field or card: a step stronger than a divider, so that it reads as an object. */
+    --ceu-edge: color-mix(in oklab, var(--ceu-divider) 88%, var(--ceu-text));
     --ceu-accent: var(--color-accent-bright, oklch(54.6% 0.245 262.881));
+    /* The ground of a primary button. In dark mode the host's accent is too light for white text and is darkened. */
+    --ceu-accent-fill: var(--ceu-accent);
+    --ceu-accent-strong: var(--color-accent-secondary, oklch(37.9% 0.146 265.522));
     --ceu-accent-text: var(--color-accent-inverted, #fff);
     --ceu-accent-pale: var(--color-accent-b-pale, oklch(93.2% 0.032 255.585));
+    /* The accent as an icon on `accent-pale`; lightened in dark mode, where the accent alone reaches only 2.8:1. */
+    --ceu-accent-icon: var(--ceu-accent);
     --ceu-danger: var(--color-destructive-bright, oklch(57.7% 0.245 27.325));
+    /* Red as a text colour: the host's red alone reaches only 3.8:1 on the surface. Also holds on `danger-pale`. */
+    --ceu-danger-text: color-mix(in oklab, var(--ceu-danger) 72%, var(--ceu-text));
     --ceu-danger-pale: var(--color-destructive-b-pale, oklch(93.6% 0.032 17.717));
     --ceu-warning: var(--color-warning-bright, oklch(76.9% 0.188 70.08));
     --ceu-warning-pale: var(--color-warning-b-pale, oklch(97.3% 0.071 103.193));
     --ceu-success: var(--color-success-bright, oklch(62.7% 0.194 149.214));
-    /* Green of "create something new", darkened so that white text reaches AA (5.06:1 on the light fallback). */
-    --ceu-create: color-mix(in oklab, var(--color-constructive-b-bright, oklch(72.3% 0.219 149.579)) 72%, black);
+    /* Green of "create something new": the host's own, not darkened (see the contrast note above). */
+    --ceu-create: var(--color-constructive-b-bright, oklch(72.3% 0.219 149.579));
     --ceu-create-text: var(--color-constructive-inverted, #fff);
     --ceu-radius: var(--radius-md, 0.375rem);
     --ceu-radius-lg: var(--radius-lg, 0.5rem);
@@ -52,6 +62,9 @@
     /* One height for buttons and fields; a finger gets 44 px (below). */
     --ceu-control-h: 40px;
     --ceu-shadow-card: 0 1px 3px #0f172a14, 0 6px 16px #0f172a0d;
+    --ceu-shadow-card-hover: 0 3px 8px #0f172a26, 0 14px 30px #0f172a1f;
+    /* Something that floats above the page: a menu. */
+    --ceu-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
     /* Duration and easing for every transition. Components never write raw durations; reduced motion sets it to 0s. */
     --ceu-transition: 150ms ease;
     /* Lato of ChurchTools has 300, 400 and 700: text is regular, buttons and headings bold. No 500 or 600. */
@@ -63,6 +76,23 @@
     font-weight: var(--ceu-weight-normal);
     line-height: 1.45;
     color: var(--ceu-text);
+}
+/*
+ * Dark mode. `--color-basic-inverted` is the host's colour for text on coloured buttons and stays white, so it cannot be
+ * the surface here. The host's pale warning and danger fills stay light too, and it sets no `color-scheme` (without it
+ * checkboxes and scrollbars stay bright).
+ */
+.dark .ceu {
+    --ceu-surface: var(--color-foreground-primary, oklch(27.4% 0.006 286.033));
+    --ceu-workspace: var(--color-background-primary, oklch(21% 0.006 285.885));
+    --ceu-panel: var(--color-foreground-elevated, oklch(37% 0.013 285.805));
+    --ceu-warning-pale: var(--color-yellow-950, oklch(28.6% 0.066 53.813));
+    --ceu-danger-pale: var(--color-red-950, oklch(25.8% 0.092 26.042));
+    --ceu-accent-fill: color-mix(in oklab, var(--ceu-accent) 85%, black);
+    --ceu-accent-icon: color-mix(in oklab, var(--ceu-accent) 70%, var(--ceu-text));
+    /* More text colour than in light mode: in a menu the red also sits on the lighter `panel`. */
+    --ceu-danger-text: color-mix(in oklab, var(--ceu-danger) 60%, var(--ceu-text));
+    color-scheme: dark;
 }
 /* Headings and `strong` are bold, whether the host resets them (Tailwind) or not. */
 .ceu :where(h1, h2, h3, h4, strong, b) {
@@ -78,7 +108,7 @@
     box-sizing: border-box;
     min-height: var(--ceu-control-h);
     padding: 0 var(--ceu-space-4);
-    border: 1px solid var(--ceu-divider);
+    border: 1px solid var(--ceu-edge);
     border-radius: var(--ceu-radius-lg);
     background: var(--ceu-surface);
     color: var(--ceu-text);
@@ -101,13 +131,13 @@
     cursor: default;
 }
 .ceu :where(button.ceu-btn--primary) {
-    border-color: var(--ceu-accent);
-    background: var(--ceu-accent);
+    border-color: var(--ceu-accent-fill);
+    background: var(--ceu-accent-fill);
     color: var(--ceu-accent-text);
 }
 .ceu :where(button.ceu-btn--primary:hover:not(:disabled)) {
-    border-color: color-mix(in oklab, var(--ceu-accent) 80%, black);
-    background: color-mix(in oklab, var(--ceu-accent) 80%, black);
+    border-color: color-mix(in oklab, var(--ceu-accent-fill) 80%, black);
+    background: color-mix(in oklab, var(--ceu-accent-fill) 80%, black);
 }
 .ceu :where(button.ceu-btn--create) {
     border-color: var(--ceu-create);
@@ -120,7 +150,7 @@
 }
 .ceu :where(button.ceu-btn--danger) {
     border-color: var(--ceu-danger);
-    color: var(--ceu-danger);
+    color: var(--ceu-danger-text);
 }
 .ceu :where(button.ceu-btn--danger:hover:not(:disabled)) {
     background: var(--ceu-danger-pale);
@@ -144,7 +174,7 @@
     box-sizing: border-box;
     width: 100%;
     padding: var(--ceu-space-2) var(--ceu-space-3);
-    border: 1px solid var(--ceu-divider);
+    border: 1px solid var(--ceu-edge);
     border-radius: var(--ceu-radius-lg);
     background: var(--ceu-surface);
     color: var(--ceu-text);
