@@ -3,7 +3,7 @@
 Sections: Added / Changed / Fixed / Removed. Breaking changes are marked. Versions follow semver; in 0.x a minor bump
 is breaking and a patch is not.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2027-01-01)
 
 The design moves to the one of the Infoscreen Designer (#5).
 
@@ -14,6 +14,7 @@ The design moves to the one of the Infoscreen Designer (#5).
 - Tokens `--ceu-workspace` (the ground behind the cards), `--ceu-edge` (the edge of buttons, fields and cards),
   `--ceu-accent-strong`, `--ceu-accent-fill`, `--ceu-accent-icon`, `--ceu-danger-text`, `--ceu-shadow` and
   `--ceu-shadow-card-hover`.
+- `SECURITY.md`: how to report a vulnerability (#11).
 
 ### Changed
 
@@ -28,6 +29,7 @@ The design moves to the one of the Infoscreen Designer (#5).
   weaker contrast of the white text, the same as in ChurchTools: 2.2:1 instead of 5.1:1, in dark mode 3.2:1 instead of
   6.9:1 (WCAG AA asks for 4.5:1).
 - Buttons, fields and cards have a stronger edge, so that white buttons look like buttons (#4).
+- The repository moved: install from `github:wirsindcgks/ct-extension-utils` (#14).
 
 ### Fixed
 
@@ -36,6 +38,7 @@ The design moves to the one of the Infoscreen Designer (#5).
 - Red text on white and the text on a primary button in dark mode were too weak (3.8:1); both reach 4.5:1 now,
   the red also while the pointer is on a delete button.
 - Icons on the pale accent ground were too weak in dark mode (2.8:1); they reach 4.3:1 now.
+- For contributors: the privacy hook finds the block list in a git worktree and accepts an empty one (#12, #17).
 - Development dependency `cross-spawn` (GHSA-ghv9-86vm-4v8m); nothing changes for a consumer.
 
 ## 0.1.0 (2026-11-16)
