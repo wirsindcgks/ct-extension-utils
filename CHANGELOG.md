@@ -3,6 +3,13 @@
 Sections: Added / Changed / Fixed / Removed. Breaking changes are marked. Versions follow semver; in 0.x a minor bump
 is breaking and a patch is not.
 
+## 0.2.1 (unreleased)
+
+### Fixed
+
+- `PageFrame`: with `mode="sidebar"` and no entries in `nav` (a first setup, a message) an empty navigation card stood
+  beside the page, and on a phone a menu button that opened nothing. Both are gone, and the page is centred like `card`.
+
 ## 0.2.0 (2027-01-01)
 
 The design moves to the one of the Infoscreen Designer (#5).
