@@ -3,7 +3,7 @@
 Sections: Added / Changed / Fixed / Removed. Breaking changes are marked. Versions follow semver; in 0.x a minor bump
 is breaking and a patch is not.
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2027-01-01)
 
 ### Fixed
 
