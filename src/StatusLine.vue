@@ -20,6 +20,6 @@ defineProps<{ kind: 'loading' | 'empty' | 'error'; text: string }>();
     color: var(--ceu-text-muted);
 }
 .ceu-status--error {
-    color: var(--ceu-danger);
+    color: var(--ceu-danger-text);
 }
 </style>

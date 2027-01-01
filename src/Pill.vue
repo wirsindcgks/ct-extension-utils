@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** A short status label. The dot carries the colour; the text stays in the text colour on a neutral ground. */
+/** A short status label. A pale fill carries the colour; the text is dark enough on it to read (4.5:1). */
 defineProps<{ kind: 'ok' | 'neutral' | 'warning' | 'error' }>();
 </script>
 
@@ -14,30 +14,23 @@ defineProps<{ kind: 'ok' | 'neutral' | 'warning' | 'error' }>();
 .ceu-pill {
     display: inline-flex;
     align-items: center;
-    gap: var(--ceu-space-2);
-    padding: 2px var(--ceu-space-3);
+    padding: 3px 10px;
     border-radius: 999px;
-    background: var(--ceu-panel);
-    border: 1px solid var(--ceu-divider);
-    color: var(--ceu-text);
+    background: var(--ceu-workspace);
+    color: var(--ceu-text-muted);
     font-size: var(--ceu-size-sm);
     line-height: 1.4;
-    white-space: nowrap;
 }
-.ceu-pill::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--ceu-text-muted);
+.ceu-pill--ok {
+    background: color-mix(in oklab, var(--ceu-success) 16%, var(--ceu-surface));
+    color: color-mix(in oklab, var(--ceu-success) 55%, var(--ceu-text));
 }
-.ceu-pill--ok::before {
-    background: var(--ceu-success);
+.ceu-pill--warning {
+    background: var(--ceu-warning-pale);
+    color: color-mix(in oklab, var(--ceu-warning) 35%, var(--ceu-text));
 }
-.ceu-pill--warning::before {
-    background: var(--ceu-warning);
-}
-.ceu-pill--error::before {
-    background: var(--ceu-danger);
+.ceu-pill--error {
+    background: var(--ceu-danger-pale);
+    color: var(--ceu-text);
 }
 </style>
