@@ -39,7 +39,7 @@ defineProps<{ icon: IconName; title: string; intro: string }>();
     height: 44px;
     border-radius: var(--ceu-radius-lg);
     background: var(--ceu-accent-pale);
-    color: var(--ceu-accent);
+    color: var(--ceu-accent-icon);
 }
 .ceu-page-head__text {
     flex: 1 1 16rem;

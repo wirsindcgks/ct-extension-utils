@@ -49,7 +49,7 @@ defineProps<{ kind: 'info' | 'warning' | 'error'; title?: string }>();
 /* The symbol keeps the colour of the border; the text stays in the text colour (contrast on the pale fill). */
 .ceu-banner svg {
     margin-top: 2px;
-    color: var(--ceu-accent);
+    color: var(--ceu-accent-icon);
 }
 .ceu-banner--warning svg {
     color: var(--ceu-text);

@@ -9,8 +9,8 @@ describe('theme.css button rules', () => {
         expect(css).toContain(`button.ceu-btn--${variant}:hover:not(:disabled)`);
     });
 
-    it('the create background is darkened for white text', () => {
-        expect(css).toMatch(/--ceu-create:\s*color-mix\(in oklab, var\(--color-constructive-b-bright[^;]*72%, black\)/);
+    it('the create background is the green of the host', () => {
+        expect(css).toMatch(/--ceu-create:\s*var\(--color-constructive-b-bright, oklch\([^)]*\)\);/);
         expect(css).toMatch(/--ceu-create-text:\s*var\(--color-constructive-inverted, #fff\)/);
     });
 });
