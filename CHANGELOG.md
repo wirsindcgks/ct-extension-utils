@@ -3,6 +3,13 @@
 Sections: Added / Changed / Fixed / Removed. Breaking changes are marked. Versions follow semver; in 0.x a minor bump
 is breaking and a patch is not.
 
+## 0.2.2 (2027-01-02)
+
+### Changed
+
+- `--ceu-create`, the green of buttons that create something new, is green-600 in light and dark instead of the host's brighter
+  green-500: the same tone as in the "Dienstplan" app, and white text reaches 3.2:1 on it instead of 2.2:1.
+
 ## 0.2.1 (2027-01-01)
 
 ### Fixed
