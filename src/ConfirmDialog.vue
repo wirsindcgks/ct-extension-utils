@@ -101,21 +101,12 @@ function onKey(event: KeyboardEvent) {
         return;
     }
     if (event.key !== 'Tab') return;
+    // Every step is ours: Safari on a Mac skips buttons, and its own Tab would take the focus out of the dialog.
+    event.preventDefault();
     const items = focusable();
     const index = items.indexOf(document.activeElement as HTMLElement);
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (!first || !last) {
-        event.preventDefault();
-        return;
-    }
-    if (index < 0 || (event.shiftKey && index === 0)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-    } else if (!event.shiftKey && index === items.length - 1) {
-        event.preventDefault();
-        first.focus();
-    }
+    const next = event.shiftKey ? (index > 0 ? index - 1 : items.length - 1) : (index + 1) % items.length;
+    items[next]?.focus();
 }
 
 watch(

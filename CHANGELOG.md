@@ -3,6 +3,13 @@
 Sections: Added / Changed / Fixed / Removed. Breaking changes are marked. Versions follow semver; in 0.x a minor bump
 is breaking and a patch is not.
 
+## Unreleased
+
+### Fixed
+
+- `ConfirmDialog`: in Safari on a Mac every second Tab lost the focus, and Tab alone often reached only the cancel button.
+  Tab and Shift+Tab now go through every control of the dialog in every browser (#28).
+
 ## 0.2.2 (2027-01-02)
 
 ### Changed
