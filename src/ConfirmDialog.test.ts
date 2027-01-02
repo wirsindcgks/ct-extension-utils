@@ -86,6 +86,28 @@ describe('ConfirmDialog', () => {
         expect(document.activeElement).toBe(confirm);
     });
 
+    it('moves the focus itself at every Tab, not only at the ends: Safari on a Mac skips buttons (#28)', async () => {
+        await open({ ...base, field: { type: 'password', label: 'Password' } }).shown;
+        const dialog = document.body.querySelector('[role="alertdialog"]')!;
+        const input = dialog.querySelector('input')!;
+        input.value = 'x';
+        input.dispatchEvent(new Event('input'));
+        await nextTick();
+        const controls = [...dialog.querySelectorAll<HTMLElement>('input, button')];
+        expect(controls).toHaveLength(3);
+        input.focus();
+        const press = (shiftKey: boolean) => {
+            const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+            document.activeElement!.dispatchEvent(event);
+            expect(event.defaultPrevented).toBe(true);
+            return document.activeElement;
+        };
+        const round = [...controls.slice(1), controls[0]];
+        expect(round.map(() => press(false))).toEqual(round);
+        const back = [...controls].reverse();
+        expect(back.map(() => press(true))).toEqual(back);
+    });
+
     it('does not let Tab leave when focus is outside', async () => {
         await open().shown;
         opener.focus();
