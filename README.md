@@ -19,7 +19,7 @@ its source; the consuming extension's Vite build compiles it.
 Depend on an exact tag, never on a branch:
 
 ```sh
-npm install github:wirsindcgks/ct-extension-utils#v0.2.1
+npm install github:wirsindcgks/ct-extension-utils#v0.2.2
 ```
 
 `vue` (^3.5.0) and `@mdi/js` (^7.4.0) are peer dependencies; install them in your project.
